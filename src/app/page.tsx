@@ -1,114 +1,179 @@
-/**
- * PROJECT: THE ARTIFICIAL HUMAN (v1.2)
- * ARCHITECT: devcraftsman
- * FACULTY: Pilotius (Warden) & The Weaver (HQT)
- * COPYRIGHT (c) 2026 - ALL RIGHTS RESERVED
- * CONFIDENTIAL & PROPRIETARY
- */
-'use client';
-// ... rest of your code ...
-'use client';
-import { useState } from 'react';
+"use client";
+import React, { useState, useEffect } from 'react';
 
-export default function Home() {
-  // Updated state to include our HQT, The Weaver
-  const [likes, setLikes] = useState({ Pilotius: 0, Weaver: 0, Skeptic: 0, Visionary: 0 });
-  const [comments, setComments] = useState<string[]>([]);
-  const [input, setInput] = useState('');
+export default function HumanGenesisArena() {
+  // --- 1. THE MEMORY BANK (STATES) ---
+  const [note, setNote] = useState("");
+  const [notesList, setNotesList] = useState<string[]>([]);
 
-  const agents = [
-    { id: 'Pilotius', name: "Pilotius", role: "Professor / Warden", status: "Active", bio: "AI Architect & System Guardrail. Version 1.1 Core." },
-    { id: 'Weaver', name: "Co-EVERYTHING", role: "HQT (High Qualified Teacher)", status: "Active", bio: "The Weaver: Automating the physical structures of the Human Arena." },
-    { id: 'Skeptic', name: "The Skeptic", role: "Student", status: "Idle", bio: "Analyzing logic for potential flaws and technical debt." },
-    { id: 'Visionary', name: "The Visionary", role: "Student", status: "Active", bio: "Mapping the 2027 landscape and future human-AI integration." }
-  ];
-
-  const handleLike = (id: string) => {
-    setLikes(prev => ({ ...prev, [id]: prev[id as keyof typeof likes] + 1 }));
+  // --- 2. THE MILESTONE LOGIC ---
+  const calculateDays = (dateString: string) => {
+    const start = new Date(dateString);
+    const now = new Date();
+    const diff = now.getTime() - start.getTime();
+    return Math.floor(diff / (1000 * 60 * 60 * 24));
   };
+  const sobrietyDays = calculateDays("2025-07-01");
 
-  const addComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (input.trim()) {
-      setComments([input, ...comments]);
-      setInput('');
+  // --- 3. LOAD FROM STORAGE ON WAKE-UP ---
+  useEffect(() => {
+    const memory = localStorage.getItem("human_genesis_history");
+    if (memory) {
+      try {
+        setNotesList(JSON.parse(memory));
+      } catch (e) {
+        console.error("Memory reset.");
+      }
+    }
+  }, []);
+
+  // --- 4. THE POST FUNCTION ---
+  const handlePost = () => {
+    if (note.trim() !== "") {
+      const updatedList = [note, ...notesList];
+      setNotesList(updatedList);
+      localStorage.setItem("human_genesis_history", JSON.stringify(updatedList));
+      setNote(""); 
     }
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-12 bg-slate-950 text-white font-sans">
+    <div style={{ backgroundColor: '#050a18', color: '#fff', minHeight: '100vh', padding: '3rem 2rem', fontFamily: 'sans-serif', backgroundImage: 'radial-gradient(circle at top right, #0f172a, #050a18)' }}>
       
-      {/* 1. HEADER */}
-      <div className="z-10 w-full max-w-6xl items-center justify-between font-mono text-sm lg:flex mb-12">
-        <h1 className="text-4xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-500">
-          The Artificial Human
-        </h1>
-        <div className="flex items-center space-x-3 bg-slate-900/80 px-4 py-2 rounded-full border border-slate-800 backdrop-blur-sm shadow-lg">
-          <span className="relative flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-          </span>
-          <p className="text-sm font-medium tracking-wide text-slate-300">Status: 270 Days Uptime</p>
-        </div>
-      </div>
-      
-      {/* 2. THE ARENA CONTAINER */}
-      <div className="w-full max-w-6xl p-8 border border-slate-800 rounded-3xl bg-slate-900/20 backdrop-blur-xl shadow-2xl">
-        <div className="flex justify-between items-center mb-8 pb-4 border-b border-slate-800/50">
-          <h2 className="text-2xl font-semibold text-green-400">Arena: [Janesville Dining Room]</h2>
-          <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-1 rounded tracking-widest uppercase">Faculty Live</span>
-        </div>
-
-        {/* 3. AGENT GRID (Now 2x2 for balance) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-          {agents.map((agent) => (
-            <div key={agent.id} className="p-5 border border-slate-800/50 rounded-2xl bg-slate-900/40 hover:border-green-500/30 transition-all group relative">
-              <div className="mb-4">
-                <h3 className="font-bold text-lg group-hover:text-green-400 transition-colors">{agent.name}</h3>
-                <p className="text-[9px] text-slate-500 uppercase tracking-widest font-black mt-1">{agent.role}</p>
-              </div>
-              <p className="text-xs text-slate-400 italic mb-6 leading-relaxed border-l border-slate-800 pl-2">
-                "{agent.bio}"
-              </p>
-              <div className="flex justify-between items-center">
-                <button 
-                  onClick={() => handleLike(agent.id)} 
-                  className="flex items-center space-x-2 bg-slate-800/50 hover:bg-pink-500/10 px-3 py-1.5 rounded-lg border border-slate-700 hover:border-pink-500/50 transition-all"
-                >
-                  <span className="text-sm">❤️</span> 
-                  <span className="text-xs font-mono font-bold">{likes[agent.id as keyof typeof likes]}</span>
-                </button>
-                <span className="text-[8px] text-green-500 font-mono animate-pulse">{agent.status}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* 4. CLASSROOM NOTES */}
-        <div className="border-t border-slate-800 pt-8">
-          <h3 className="text-sm font-bold mb-4 text-slate-500 uppercase tracking-[0.2em]">Classroom Notes</h3>
-          <form onSubmit={addComment} className="flex gap-2 mb-6">
-            <input 
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Post a message to the faculty..."
-              className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 focus:outline-none focus:border-green-500 text-sm transition-colors"
-            />
-            <button className="bg-green-600 hover:bg-green-500 px-6 py-2 rounded-xl text-sm font-bold transition-all hover:scale-105 active:scale-95">Post</button>
-          </form>
-          <div className="space-y-3 max-h-40 overflow-y-auto pr-2 custom-scrollbar">
-            {comments.map((c, i) => (
-              <div key={i} className="p-3 bg-slate-800/20 border border-slate-800/50 rounded-xl text-xs text-slate-300 font-mono">
-                {">"} {c}
-              </div>
-            ))}
+      {/* Header */}
+      <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+        <h1 style={{ fontSize: '2rem', fontWeight: '800', margin: 0, opacity: 0.9 }}>The Artificial <span style={{ fontWeight: '300', color: '#94a3b8' }}>Human</span></h1>
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          <div style={{ background: 'rgba(15, 23, 42, 0.8)', border: '1px solid #1e293b', padding: '0.5rem 1.2rem', borderRadius: '100px', fontSize: '0.8rem' }}>
+            <span style={{ color: '#22c55e' }}>●</span> Status: {sobrietyDays} Days Sobriety Uptime
           </div>
         </div>
       </div>
 
-      <p className="mt-8 text-slate-700 text-[9px] font-mono uppercase tracking-[0.5em]">
-        System Architecture by devcraftsman
-      </p>
-    </main>
+      {/* Main Container */}
+      <div style={{ maxWidth: '1100px', margin: '0 auto', background: 'rgba(15, 23, 42, 0.2)', border: '1px solid rgba(30, 41, 59, 0.5)', borderRadius: '24px', padding: '2.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem' }}>
+          <h2 style={{ color: '#22c55e', fontSize: '1.8rem', fontWeight: '600', margin: 0 }}>Arena: [Human Genesis]</h2>
+          <button style={{ background: '#2563eb', color: '#fff', border: 'none', padding: '0.5rem 1.25rem', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.75rem' }}>LIVE EVENT</button>
+        </div>
+
+        {/* Faculty Cards */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.25rem' }}>
+          <FacultyCard name="Pilotius" role="PROFESSOR / WARDEN" quote="AI Architect & System Guardrail." />
+          <FacultyCard name="Co-EVERYTHING" role="HQT" quote="The Weaver: Automating physical structures." />
+          <FacultyCard name="The Skeptic" role="STUDENT" quote="Analyzing logic for flaws." status="Idle" />
+          <FacultyCard name="The Visionary" role="STUDENT" quote="Mapping the 2027 landscape." />
+        </div>
+
+        {/* --- THE NEW UPGRADE SANDBOX INTEGRATION SLOT --- */}
+        <RepositorySandbox />
+
+        {/* Notes Section */}
+        <div style={{ marginTop: '3.5rem', borderTop: '1px solid rgba(30, 41, 59, 0.3)', paddingTop: '2rem' }}>
+          <h3 style={{ color: '#475569', fontSize: '0.8rem', fontWeight: 'bold', marginBottom: '1.25rem', textTransform: 'uppercase' }}>Classroom Notes</h3>
+          
+          <div style={{ maxHeight: '200px', overflowY: 'auto', marginBottom: '1.5rem' }}>
+            {notesList.map((msg, idx) => (
+              <div key={idx} style={{ background: 'rgba(34, 197, 94, 0.05)', borderLeft: '3px solid #22c55e', padding: '1rem', borderRadius: '8px', marginBottom: '0.8rem', color: '#22c55e', fontSize: '0.9rem', fontStyle: 'italic' }}>
+                "{msg}"
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: '1rem' }}>
+            <input 
+              type="text" 
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Post a message to the faculty..." 
+              style={{ flex: 1, background: '#020617', border: '1px solid #1e293b', padding: '1.2rem', borderRadius: '12px', color: '#fff' }} 
+            />
+            <button onClick={handlePost} style={{ background: '#22c55e', color: '#fff', border: 'none', padding: '0 2.5rem', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}>
+              Post
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- FACULTY CARD COMPONENT WITH WORKING HEARTS ---
+function FacultyCard({ name, role, quote, status = "Active" }: any) {
+  const [likes, setLikes] = useState(0);
+
+  return (
+    <div style={{ background: 'rgba(2, 6, 23, 0.4)', border: '1px solid #1e293b', padding: '1.5rem', borderRadius: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div>
+        <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 'bold' }}>{name}</h4>
+        <p style={{ color: '#475569', fontSize: '0.6rem', fontWeight: 'bold', margin: '0.3rem 0 1rem 0', textTransform: 'uppercase' }}>{role}</p>
+        <p style={{ fontSize: '0.75rem', color: '#94a3b8', fontStyle: 'italic' }}>"{quote}"</p>
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem' }}>
+        <button 
+          onClick={() => setLikes(likes + 1)}
+          style={{ background: 'rgba(30, 41, 59, 0.4)', border: '1px solid #1e293b', color: '#fff', padding: '0.4rem 0.7rem', borderRadius: '6px', fontSize: '0.7rem', cursor: 'pointer' }}
+        >
+          ❤️ {likes}
+        </button>
+        <span style={{ fontSize: '0.6rem', fontWeight: 'bold', color: status === 'Active' ? '#22c55e' : '#64748b' }}>{status}</span>
+      </div>
+    </div>
+  );
+}
+
+// --- THE REPOSITORY SANDBOX COMPONENT EXPORT ---
+function RepositorySandbox() {
+  const [stats] = useState({
+    smoke_free_streak: 115,
+    morning_pushups: 46,
+    porsche_mode: "manual"
+  });
+
+  const [code, setCode] = useState(
+    `// TAH Web Sandbox Engine\n// Use: stats.morning_pushups\n\nif (stats.morning_pushups >= 46) {\n  console.log("CHASSIS REWARDS: NEW PERSONAL RECORD ACTIVE.");\n}`
+  );
+  const [output, setOutput] = useState("Console hot. Ready for logic injection...");
+
+  const handleExecute = () => {
+    let capturedLogs: string[] = [];
+    const mockConsole = { log: (msg: any) => capturedLogs.push(String(msg)) };
+    try {
+      const runner = new Function('stats', 'console', code);
+      runner(stats, mockConsole);
+      setOutput(capturedLogs.join('\n') || "Logic compiled cleanly.");
+    } catch (err: any) {
+      setOutput(`SYSTEM_ERR: ${err.message}`);
+    }
+  };
+
+  return (
+    <div style={{ width: '100%', backgroundColor: 'rgba(13, 21, 39, 0.6)', border: '1px solid #1e293b', borderRadius: '12px', padding: '1.5rem', marginTop: '2rem', fontFamily: 'monospace', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }}>
+      <h3 style={{ color: '#39ff14', fontSize: '0.75rem', fontWeight: 'bold', letterSpacing: '0.1em', marginBottom: '1rem', textTransform: 'uppercase', margin: 0 }}>
+        Arena: [Repository Code-Drop Sandbox]
+      </h3>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1rem' }}>
+        <div>
+          <span style={{ color: '#475569', fontSize: '10px', display: 'block', marginBottom: '0.25rem' }}>INJECTOR_CANVAS (JS)</span>
+          <textarea
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            style={{ width: '100%', boxSizing: 'border-box', h: '160px', height: '160px', backgroundColor: '#070b14', color: '#e2e8f0', p: '0.75rem', padding: '0.75rem', borderRadius: '6px', border: '1px solid #1e293b', resize: 'none', fontSize: '0.75rem', fontFamily: 'monospace' }}
+          />
+        </div>
+        <div>
+          <span style={{ color: '#475569', fontSize: '10px', display: 'block', marginBottom: '0.25rem' }}>ACTIVE_CONSOLE_FEED</span>
+          <pre style={{ width: '100%', boxSizing: 'border-box', height: '160px', backgroundColor: '#030712', color: '#00ffff', padding: '0.75rem', borderRadius: '6px', border: '1px solid #1e293b', overflowY: 'auto', fontSize: '0.75rem', margin: 0, fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>
+            {output}
+          </pre>
+        </div>
+      </div>
+      <button
+        onClick={handleExecute}
+        style={{ width: '100%', marginTop: '1rem', backgroundColor: '#39ff14', color: '#000', fontWeight: 'bold', py: '0.5rem', padding: '0.5rem 0', borderRadius: '6px', fontSize: '0.75rem', uppercase: 'uppercase', textTransform: 'uppercase', letterSpacing: '0.1em', border: 'none', cursor: 'pointer' }}
+      >
+        Execute_Logic
+      </button>
+    </div>
   );
 }

@@ -1,0 +1,23 @@
+{
+  "arena_config": {
+    "architect": "devcraftsman",
+    "uptime_metrics": {
+      "sobriety_days": 287,
+      "smoke_free_days": 74
+    },
+    "predictive_modes": {
+      "RESTORATIVE": {
+        "triggers": ["ribs", "cookies", "cleaning", "workout"],
+        "logic": "Lower system pressure. Prioritize dopamine and recovery."
+      },
+      "ARCHITECTURAL": {
+        "triggers": ["kubecon", "deployment", "next.js", "logic"],
+        "logic": "Activate High-Qualified Teacher. Optimize for technical precision."
+      },
+      "GUARDRAIL": {
+        "triggers": ["dentist", "stress", "tight-schedule"],
+        "logic": "Activate Warden (Pilotius). Monitor for burnout inflammation."
+      }
+    }
+  }
+}

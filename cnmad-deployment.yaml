@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cnmad-sentinel-deployment
+  namespace: default
+  labels:
+    app: cnmad-sentinel
+spec:
+  replicas: 2  # Running duplicate pods proves high-availability clustering!
+  selector:
+    matchLabels:
+      app: cnmad-sentinel
+  template:
+    metadata:
+      labels:
+        app: cnmad-sentinel
+    spec:
+      containers:
+      - name: sentinel-engine
+        image: cnmad-sentinel:local
+        imagePullPolicy: Never # Forces the cluster to read our local Mac engine builds
+        env:
+        - name: AGENT_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: cnmad-engine-config
+              key: AGENT_NAME
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "250m"
+            memory: "256Mi"

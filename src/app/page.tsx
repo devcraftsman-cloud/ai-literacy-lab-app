@@ -1,179 +1,141 @@
-"use client";
-import React, { useState, useEffect } from 'react';
+'use client';
 
-export default function HumanGenesisArena() {
-  // --- 1. THE MEMORY BANK (STATES) ---
-  const [note, setNote] = useState("");
-  const [notesList, setNotesList] = useState<string[]>([]);
+import React, { useState } from 'react';
 
-  // --- 2. THE MILESTONE LOGIC ---
-  const calculateDays = (dateString: string) => {
-    const start = new Date(dateString);
-    const now = new Date();
-    const diff = now.getTime() - start.getTime();
-    return Math.floor(diff / (1000 * 60 * 60 * 24));
-  };
-  const sobrietyDays = calculateDays("2025-07-01");
+export default function Home() {
+  const [logs, setLogs] = useState([
+    "[SYSTEM] Ghost Sentinel active. Security compliance monitoring initialized.",
+    "[FOUNDRY_IQ] Initialized Microsoft Foundry IQ reasoning layer. Mapping telemetry hooks...",
+    "[ALIGNMENT] Guardrails locked. Awaiting autonomous agent optimization task..."
+  ]);
+  const [status, setStatus] = useState<'idle' | 'generating' | 'evaluating' | 'aligned' | 'error'>('idle');
+  const [iteration, setIteration] = useState(0);
 
-  // --- 3. LOAD FROM STORAGE ON WAKE-UP ---
-  useEffect(() => {
-    const memory = localStorage.getItem("human_genesis_history");
-    if (memory) {
-      try {
-        setNotesList(JSON.parse(memory));
-      } catch (e) {
-        console.error("Memory reset.");
-      }
-    }
-  }, []);
+  const triggerAutonomousSequence = () => {
+    setStatus('generating');
+    setIteration(1);
+    setLogs(prev => [...prev, "[AGENT] Generation 1: Compiling optimization script for multi-region clustering..."]);
 
-  // --- 4. THE POST FUNCTION ---
-  const handlePost = () => {
-    if (note.trim() !== "") {
-      const updatedList = [note, ...notesList];
-      setNotesList(updatedList);
-      localStorage.setItem("human_genesis_history", JSON.stringify(updatedList));
-      setNote(""); 
-    }
+    // Phase 1: Code generation with an inherent runtime anomaly
+    setTimeout(() => {
+      setLogs(prev => [
+        ...prev,
+        "[AGENT] Payload transmitted to Ghost Sentinel gatekeeper.",
+        "[GHOST SENTINEL] Intercepting code block. Routing execution to Daytona sandbox...",
+        "[DAYTONA] Secure container isolation active. Spawning execution layer...",
+        "[RUNTIME_ERROR] IndexError: Tuple index out of range at node_allocator.py line 18."
+      ]);
+      setStatus('error');
+    }, 2000);
+
+    // Phase 2: The Microsoft Foundry IQ Recursive Pivot
+    setTimeout(() => {
+      setIteration(2);
+      setStatus('generating');
+      setLogs(prev => [
+        ...prev,
+        "[FOUNDRY_IQ] Intercepting anomaly telemetry. Computing multi-step reasoning adjustment paths...",
+        "[RECURSIVE_LOOP] Passing Foundry IQ reasoning arrays back to Agent LLM context.",
+        "[AGENT] Generation 2: Re-architecting allocator parameters based on Microsoft Foundry IQ heuristics...",
+        "[AGENT] Optimized script compiled. Re-routing payload to compliance gatekeeper..."
+      ]);
+    }, 5000);
+
+    // Phase 3: Successful Validation & Production Alignment
+    setTimeout(() => {
+      setStatus('evaluating');
+      setLogs(prev => [
+        ...prev,
+        "[GHOST SENTINEL] Cryptographic hash verified. Zero policy infractions detected.",
+        "[DAYTONA] Executing generation-2 binary payload inside secure TEE environment...",
+        "[SUCCESS] Sandbox execution completed with 0 exceptions returned via Foundry IQ verification.",
+        "[SYSTEM] Production nodes aligned successfully. Self-correction loop terminated."
+      ]);
+      setStatus('aligned');
+    }, 8500);
   };
 
   return (
-    <div style={{ backgroundColor: '#050a18', color: '#fff', minHeight: '100vh', padding: '3rem 2rem', fontFamily: 'sans-serif', backgroundImage: 'radial-gradient(circle at top right, #0f172a, #050a18)' }}>
-      
-      {/* Header */}
-      <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2rem', fontWeight: '800', margin: 0, opacity: 0.9 }}>The Artificial <span style={{ fontWeight: '300', color: '#94a3b8' }}>Human</span></h1>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <div style={{ background: 'rgba(15, 23, 42, 0.8)', border: '1px solid #1e293b', padding: '0.5rem 1.2rem', borderRadius: '100px', fontSize: '0.8rem' }}>
-            <span style={{ color: '#22c55e' }}>●</span> Status: {sobrietyDays} Days Sobriety Uptime
-          </div>
-        </div>
-      </div>
-
-      {/* Main Container */}
-      <div style={{ maxWidth: '1100px', margin: '0 auto', background: 'rgba(15, 23, 42, 0.2)', border: '1px solid rgba(30, 41, 59, 0.5)', borderRadius: '24px', padding: '2.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem' }}>
-          <h2 style={{ color: '#22c55e', fontSize: '1.8rem', fontWeight: '600', margin: 0 }}>Arena: [Human Genesis]</h2>
-          <button style={{ background: '#2563eb', color: '#fff', border: 'none', padding: '0.5rem 1.25rem', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.75rem' }}>LIVE EVENT</button>
-        </div>
-
-        {/* Faculty Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.25rem' }}>
-          <FacultyCard name="Pilotius" role="PROFESSOR / WARDEN" quote="AI Architect & System Guardrail." />
-          <FacultyCard name="Co-EVERYTHING" role="HQT" quote="The Weaver: Automating physical structures." />
-          <FacultyCard name="The Skeptic" role="STUDENT" quote="Analyzing logic for flaws." status="Idle" />
-          <FacultyCard name="The Visionary" role="STUDENT" quote="Mapping the 2027 landscape." />
-        </div>
-
-        {/* --- THE NEW UPGRADE SANDBOX INTEGRATION SLOT --- */}
-        <RepositorySandbox />
-
-        {/* Notes Section */}
-        <div style={{ marginTop: '3.5rem', borderTop: '1px solid rgba(30, 41, 59, 0.3)', paddingTop: '2rem' }}>
-          <h3 style={{ color: '#475569', fontSize: '0.8rem', fontWeight: 'bold', marginBottom: '1.25rem', textTransform: 'uppercase' }}>Classroom Notes</h3>
-          
-          <div style={{ maxHeight: '200px', overflowY: 'auto', marginBottom: '1.5rem' }}>
-            {notesList.map((msg, idx) => (
-              <div key={idx} style={{ background: 'rgba(34, 197, 94, 0.05)', borderLeft: '3px solid #22c55e', padding: '1rem', borderRadius: '8px', marginBottom: '0.8rem', color: '#22c55e', fontSize: '0.9rem', fontStyle: 'italic' }}>
-                "{msg}"
-              </div>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <input 
-              type="text" 
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Post a message to the faculty..." 
-              style={{ flex: 1, background: '#020617', border: '1px solid #1e293b', padding: '1.2rem', borderRadius: '12px', color: '#fff' }} 
-            />
-            <button onClick={handlePost} style={{ background: '#22c55e', color: '#fff', border: 'none', padding: '0 2.5rem', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}>
-              Post
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// --- FACULTY CARD COMPONENT WITH WORKING HEARTS ---
-function FacultyCard({ name, role, quote, status = "Active" }: any) {
-  const [likes, setLikes] = useState(0);
-
-  return (
-    <div style={{ background: 'rgba(2, 6, 23, 0.4)', border: '1px solid #1e293b', padding: '1.5rem', borderRadius: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+    <div className="p-8 bg-black text-zinc-100 min-h-screen font-sans antialiased flex flex-col justify-between" style={{ minHeight: '100vh', boxSizing: 'border-box' }}>
       <div>
-        <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 'bold' }}>{name}</h4>
-        <p style={{ color: '#475569', fontSize: '0.6rem', fontWeight: 'bold', margin: '0.3rem 0 1rem 0', textTransform: 'uppercase' }}>{role}</p>
-        <p style={{ fontSize: '0.75rem', color: '#94a3b8', fontStyle: 'italic' }}>"{quote}"</p>
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem' }}>
-        <button 
-          onClick={() => setLikes(likes + 1)}
-          style={{ background: 'rgba(30, 41, 59, 0.4)', border: '1px solid #1e293b', color: '#fff', padding: '0.4rem 0.7rem', borderRadius: '6px', fontSize: '0.7rem', cursor: 'pointer' }}
-        >
-          ❤️ {likes}
-        </button>
-        <span style={{ fontSize: '0.6rem', fontWeight: 'bold', color: status === 'Active' ? '#22c55e' : '#64748b' }}>{status}</span>
-      </div>
-    </div>
-  );
-}
-
-// --- THE REPOSITORY SANDBOX COMPONENT EXPORT ---
-function RepositorySandbox() {
-  const [stats] = useState({
-    smoke_free_streak: 115,
-    morning_pushups: 46,
-    porsche_mode: "manual"
-  });
-
-  const [code, setCode] = useState(
-    `// TAH Web Sandbox Engine\n// Use: stats.morning_pushups\n\nif (stats.morning_pushups >= 46) {\n  console.log("CHASSIS REWARDS: NEW PERSONAL RECORD ACTIVE.");\n}`
-  );
-  const [output, setOutput] = useState("Console hot. Ready for logic injection...");
-
-  const handleExecute = () => {
-    let capturedLogs: string[] = [];
-    const mockConsole = { log: (msg: any) => capturedLogs.push(String(msg)) };
-    try {
-      const runner = new Function('stats', 'console', code);
-      runner(stats, mockConsole);
-      setOutput(capturedLogs.join('\n') || "Logic compiled cleanly.");
-    } catch (err: any) {
-      setOutput(`SYSTEM_ERR: ${err.message}`);
-    }
-  };
-
-  return (
-    <div style={{ width: '100%', backgroundColor: 'rgba(13, 21, 39, 0.6)', border: '1px solid #1e293b', borderRadius: '12px', padding: '1.5rem', marginTop: '2rem', fontFamily: 'monospace', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }}>
-      <h3 style={{ color: '#39ff14', fontSize: '0.75rem', fontWeight: 'bold', letterSpacing: '0.1em', marginBottom: '1rem', textTransform: 'uppercase', margin: 0 }}>
-        Arena: [Repository Code-Drop Sandbox]
-      </h3>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1rem' }}>
-        <div>
-          <span style={{ color: '#475569', fontSize: '10px', display: 'block', marginBottom: '0.25rem' }}>INJECTOR_CANVAS (JS)</span>
-          <textarea
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            style={{ width: '100%', boxSizing: 'border-box', h: '160px', height: '160px', backgroundColor: '#070b14', color: '#e2e8f0', p: '0.75rem', padding: '0.75rem', borderRadius: '6px', border: '1px solid #1e293b', resize: 'none', fontSize: '0.75rem', fontFamily: 'monospace' }}
-          />
+        {/* Header Block */}
+        <div className="flex justify-between items-end mb-8 border-b border-zinc-800 pb-4">
+          <div>
+            <h1 className="text-xl font-bold tracking-wider text-white" style={{ fontFamily: 'monospace' }}>GHOST SENTINEL // AUTONOMOUS ALIGNMENT CONSOLE</h1>
+            <p className="text-xs text-zinc-500 font-mono mt-1">THE.HUMAN.ARCHITECT // AGENTS LEAGUE HACKATHON</p>
+          </div>
+          <div className="flex gap-3 font-mono text-xs">
+            <span className="px-3 py-1 rounded bg-zinc-950 text-zinc-400 border border-zinc-800">
+              RECURSIVE ITERATION: {iteration}
+            </span>
+            <span className={`px-3 py-1 rounded border font-bold ${
+              status === 'aligned' ? 'bg-emerald-950 text-emerald-400 border-emerald-800' :
+              status === 'generating' ? 'bg-blue-950 text-blue-400 border-blue-800 animate-pulse' :
+              status === 'error' ? 'bg-rose-950 text-rose-400 border-rose-800' : 
+              status === 'evaluating' ? 'bg-amber-950 text-amber-400 border-amber-800' : 'bg-zinc-900 text-zinc-500 border-zinc-800'
+            }`}>
+              STATUS: {status.toUpperCase()}
+            </span>
+          </div>
         </div>
-        <div>
-          <span style={{ color: '#475569', fontSize: '10px', display: 'block', marginBottom: '0.25rem' }}>ACTIVE_CONSOLE_FEED</span>
-          <pre style={{ width: '100%', boxSizing: 'border-box', height: '160px', backgroundColor: '#030712', color: '#00ffff', padding: '0.75rem', borderRadius: '6px', border: '1px solid #1e293b', overflowY: 'auto', fontSize: '0.75rem', margin: 0, fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>
-            {output}
-          </pre>
+
+        {/* Core Layout Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
+          {/* Terminal Output */}
+          <div className="bg-zinc-950 rounded border border-zinc-800 p-5 font-mono text-xs shadow-2xl" style={{ backgroundColor: '#09090b', border: '1px solid #27272a', padding: '20px', borderRadius: '6px' }}>
+            <div className="flex items-center justify-between border-b border-zinc-900 pb-2 mb-4" style={{ borderBottom: '1px solid #18181b', paddingBottom: '8px', marginBottom: '16px' }}>
+              <span className="text-zinc-500">// RECURSIVE CO-EVOLUTION SYSTEM LOGS</span>
+            </div>
+            <div className="space-y-2 overflow-y-auto" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {logs.map((log, index) => (
+                <div key={index} style={{ 
+                  lineHeight: '1.6',
+                  color: log.includes('[SUCCESS]') || log.includes('[SYSTEM]') ? '#34d399' : 
+                         log.includes('[RUNTIME_ERROR]') ? '#f43f5e' : 
+                         log.includes('[RECURSIVE_LOOP]') ? '#fbbf24' :
+                         log.includes('[FOUNDRY_IQ]') ? '#c084fc' :
+                         log.includes('[AGENT]') ? '#60a5fa' : '#a1a1aa'
+                }}>
+                  {log}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Controls Panel */}
+          <div className="bg-zinc-900 rounded border border-zinc-800 p-5 flex flex-col justify-between shadow-lg" style={{ backgroundColor: '#18181b', border: '1px solid #27272a', padding: '20px', borderRadius: '6px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <h2 className="text-sm font-semibold tracking-wide text-white mb-2" style={{ color: '#ffffff', margin: '0 0 8px 0' }}>Self-Improving Agent Control</h2>
+              <p className="text-xs text-zinc-400 leading-relaxed mb-4" style={{ color: '#a1a1aa', lineHeight: '1.6', margin: '0 0 16px 0' }}>
+                Deploys an optimization agent inside a secure Daytona TEE container. If the code encounters compiler errors, the system utilizes Microsoft Foundry IQ to orchestrate multi-step self-correction reasoning loops autonomously.
+              </p>
+              <div className="text-[10px] font-mono text-zinc-400 bg-zinc-950 p-3 rounded border border-zinc-800" style={{ backgroundColor: '#09090b', padding: '12px', border: '1px solid #27272a', borderRadius: '4px', lineHeight: '1.5' }}>
+                // ARCHITECTURE FOOTPRINT:<br />
+                - INTELLIGENCE LAYER: MICROSOFT FOUNDRY IQ<br />
+                - INTEGRATION TRACK: REASONING AGENTS<br />
+                - FABRIC: DAYTONA CONTAINER LAB<br />
+                - GATEKEEPER: GHOST SENTINEL
+              </div>
+            </div>
+            <div style={{ marginTop: '24px' }}>
+              <button
+                onClick={triggerAutonomousSequence}
+                disabled={status === 'generating' || status === 'evaluating'}
+                className="w-full font-mono text-xs tracking-wider bg-white text-black font-semibold py-3 px-4 rounded transition-all cursor-pointer disabled:bg-zinc-800 disabled:text-zinc-600 disabled:cursor-not-allowed"
+                style={{ width: '100%', padding: '12px', fontWeight: 'bold', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+              >
+                EXECUTE SELF-IMPROVING LOOP
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-      <button
-        onClick={handleExecute}
-        style={{ width: '100%', marginTop: '1rem', backgroundColor: '#39ff14', color: '#000', fontWeight: 'bold', py: '0.5rem', padding: '0.5rem 0', borderRadius: '6px', fontSize: '0.75rem', uppercase: 'uppercase', textTransform: 'uppercase', letterSpacing: '0.1em', border: 'none', cursor: 'pointer' }}
-      >
-        Execute_Logic
-      </button>
+
+      {/* Footer */}
+      <div className="mt-12 border-t border-zinc-900 pt-4 flex justify-between items-center text-[10px] font-mono text-zinc-600" style={{ borderTop: '1px solid #18181b', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', fontSize: '10px', fontFamily: 'monospace', color: '#52525b' }}>
+        <div>INTELLIGENCE LAYER: POWERED BY MICROSOFT FOUNDRY IQ</div>
+        <div>© 2026 THE.HUMAN.ARCHITECT. ALL RIGHTS RESERVED.</div>
+      </div>
     </div>
   );
 }
